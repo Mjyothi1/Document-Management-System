@@ -1,0 +1,186 @@
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0">
+    <i class="bi bi-shield-lock-fill text-danger me-2"></i>Admin Panel
+  </h5>
+  <span class="badge bg-danger">ADMIN</span>
+</div>
+
+<!-- Stats Cards -->
+@if (stats) {
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm text-center py-3 bg-primary bg-opacity-10">
+        <div class="fs-2 fw-bold text-primary">{{ stats.totalUsers }}</div>
+        <div class="small fw-semibold">Total Users</div>
+        <div class="text-muted" style="font-size:0.75rem">
+          {{ stats.totalAdmins }} admin(s)
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm text-center py-3 bg-success bg-opacity-10">
+        <div class="fs-2 fw-bold text-success">{{ stats.totalDocuments }}</div>
+        <div class="small fw-semibold">Total Documents</div>
+        <div class="text-muted" style="font-size:0.75rem">across all users</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm text-center py-3 bg-warning bg-opacity-10">
+        <div class="fs-2 fw-bold text-warning">{{ stats.totalUsers - stats.totalAdmins }}</div>
+        <div class="small fw-semibold">Regular Users</div>
+        <div class="text-muted" style="font-size:0.75rem">role = user</div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab === 'users'"
+            (click)="activeTab = 'users'">
+      <i class="bi bi-people me-1"></i>Users
+      <span class="badge bg-secondary ms-1">{{ users.length }}</span>
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="activeTab === 'documents'"
+            (click)="activeTab = 'documents'">
+      <i class="bi bi-file-earmark-text me-1"></i>All Documents
+      <span class="badge bg-secondary ms-1">{{ docTotal }}</span>
+    </button>
+  </li>
+</ul>
+
+<!-- Users Tab -->
+@if (activeTab === 'users') {
+  @if (loading) {
+    <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Docs</th>
+            <th>Joined</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user._id) {
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle bg-primary text-white d-flex align-items-center
+                              justify-content-center" style="width:32px;height:32px;font-size:0.8rem">
+                    {{ user.name?.charAt(0)?.toUpperCase() }}
+                  </div>
+                  <span class="fw-semibold">{{ user.name }}</span>
+                </div>
+              </td>
+              <td class="small text-muted">{{ user.email }}</td>
+              <td>
+                <span class="badge {{ user.role === 'admin' ? 'bg-danger' : 'bg-secondary' }}">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ user.docCount }}</td>
+              <td class="small text-muted">{{ user.createdAt | date:'mediumDate' }}</td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-danger"
+                        (click)="deleteUser(user._id, user.name)"
+                        [disabled]="user.role === 'admin'"
+                        [title]="user.role === 'admin' ? 'Cannot delete admin' : 'Delete user'">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<!-- Documents Tab -->
+@if (activeTab === 'documents') {
+  <form (ngSubmit)="searchDocs()" class="row g-2 mb-3">
+    <div class="col-md-8">
+      <input type="text" class="form-control" [(ngModel)]="docSearch" name="docSearch"
+             placeholder="Search by name or tag…" />
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-primary">Search</button>
+      <button type="button" class="btn btn-outline-secondary ms-2"
+              (click)="docSearch=''; searchDocs()">Clear</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th>Tags</th>
+          <th>Size</th>
+          <th>Shared</th>
+          <th>Uploaded</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents; track doc._id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/document', doc._id]" class="fw-semibold text-decoration-none">
+                {{ doc.name }}
+              </a>
+              <span class="badge bg-light text-dark border ms-1 small">
+                v{{ doc.currentVersion }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ doc.owner?.name }}</td>
+            <td>
+              @for (tag of doc.tags; track tag) {
+                <span class="badge bg-secondary me-1">{{ tag }}</span>
+              }
+            </td>
+            <td class="small text-muted">{{ formatSize(doc.size) }}</td>
+            <td class="small text-muted">{{ doc.sharedWith?.length || 0 }}</td>
+            <td class="small text-muted">{{ doc.createdAt | date:'mediumDate' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-danger"
+                      (click)="deleteDoc(doc._id, doc.name)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (docPages > 1) {
+    <nav>
+      <ul class="pagination pagination-sm justify-content-end">
+        <li class="page-item" [class.disabled]="docPage === 1">
+          <button class="page-link" (click)="goDocPage(docPage - 1)">&#8592;</button>
+        </li>
+        @for (p of docPageRange(); track p) {
+          <li class="page-item" [class.active]="p === docPage">
+            <button class="page-link" (click)="goDocPage(p)">{{ p }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="docPage === docPages">
+          <button class="page-link" (click)="goDocPage(docPage + 1)">&#8594;</button>
+        </li>
+      </ul>
+    </nav>
+  }
+  <p class="text-muted small">{{ docTotal }} total documents</p>
+}

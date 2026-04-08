@@ -1,10 +1,13 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
   <div class="container-fluid px-4">
-    <a class="navbar-brand fw-bold" routerLink="/dashboard">
-      <span class="text-primary">&#128196;</span> DMS
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" routerLink="/dashboard">
+      <i class="bi bi-file-earmark-text-fill text-primary fs-5"></i>
+      <span>DMS</span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navMain"
+            aria-controls="navMain" aria-expanded="false">
       <span class="navbar-toggler-icon"></span>
     </button>
 
@@ -12,37 +15,62 @@
       @if (currentUser) {
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
-            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
+              <i class="bi bi-house me-1"></i>Dashboard
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/my-documents" routerLinkActive="active">My Documents</a>
+            <a class="nav-link" routerLink="/my-documents" routerLinkActive="active">
+              <i class="bi bi-folder me-1"></i>My Documents
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/shared-with-me" routerLinkActive="active">Shared With Me</a>
+            <a class="nav-link" routerLink="/shared-with-me" routerLinkActive="active">
+              <i class="bi bi-people me-1"></i>Shared With Me
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/upload" routerLinkActive="active">Upload</a>
+            <a class="nav-link" routerLink="/upload" routerLinkActive="active">
+              <i class="bi bi-cloud-upload me-1"></i>Upload
+            </a>
           </li>
+          @if (currentUser.role === 'admin') {
+            <li class="nav-item">
+              <a class="nav-link text-danger" routerLink="/admin" routerLinkActive="active">
+                <i class="bi bi-shield-lock me-1"></i>Admin
+              </a>
+            </li>
+          }
         </ul>
 
         <ul class="navbar-nav ms-auto align-items-center">
           <li class="nav-item me-2">
-            <span class="badge bg-secondary text-capitalize">{{ currentUser.role }}</span>
+            <span class="badge {{
+              currentUser.role === 'admin' ? 'bg-danger' : 'bg-secondary'
+            }} text-capitalize">
+              <i class="bi bi-person-fill me-1"></i>{{ currentUser.role }}
+            </span>
           </li>
           <li class="nav-item me-3">
-            <span class="navbar-text text-light">{{ currentUser.name }}</span>
+            <span class="navbar-text text-light small">{{ currentUser.name }}</span>
           </li>
           <li class="nav-item">
-            <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+            <button class="btn btn-outline-light btn-sm" (click)="logout()">
+              <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </button>
           </li>
         </ul>
       } @else {
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
-            <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
+            <a class="nav-link" routerLink="/login" routerLinkActive="active">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/register" routerLinkActive="active">Register</a>
+            <a class="nav-link" routerLink="/register" routerLinkActive="active">
+              <i class="bi bi-person-plus me-1"></i>Register
+            </a>
           </li>
         </ul>
       }
