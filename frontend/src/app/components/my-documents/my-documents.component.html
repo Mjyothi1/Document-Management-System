@@ -1,0 +1,108 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0">&#128196; My Documents</h5>
+  <a routerLink="/upload" class="btn btn-primary btn-sm">&#43; Upload</a>
+</div>
+
+<!-- Search -->
+<form (ngSubmit)="onSearch()" class="row g-2 mb-4">
+  <div class="col-md-8">
+    <input type="text" class="form-control" [(ngModel)]="search" name="search"
+           placeholder="Search by name or tag…" />
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <button type="button" class="btn btn-outline-secondary ms-2"
+            (click)="search=''; onSearch()">Clear</button>
+  </div>
+</form>
+
+<!-- Delete confirm banner -->
+@if (deleteConfirmId) {
+  <div class="alert alert-danger d-flex align-items-center gap-3">
+    <span>&#9888; Are you sure you want to permanently delete this document?</span>
+    <button class="btn btn-danger btn-sm" (click)="deleteDoc(deleteConfirmId)">Yes, Delete</button>
+    <button class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+  </div>
+}
+
+<!-- Loading -->
+@if (loading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+} @else if (documents.length === 0) {
+  <div class="alert alert-info">
+    No documents found.
+    @if (search) {
+      <button class="btn btn-link p-0 ms-1" (click)="search=''; onSearch()">Clear search</button>
+    } @else {
+      <a routerLink="/upload">Upload your first document.</a>
+    }
+  </div>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Tags</th>
+          <th>Size</th>
+          <th>Version</th>
+          <th>Modified</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents; track doc._id) {
+          <tr>
+            <td>
+              <span class="me-2">{{ fileIcon(doc.mimeType) }}</span>
+              <a [routerLink]="['/document', doc._id]" class="fw-semibold text-decoration-none">{{ doc.name }}</a>
+              @if (doc.isStarred) {
+                <span class="ms-1 text-warning" title="Starred">&#11088;</span>
+              }
+            </td>
+            <td>
+              @for (tag of doc.tags; track tag) {
+                <span class="badge bg-secondary me-1">{{ tag }}</span>
+              }
+            </td>
+            <td class="small text-muted">{{ formatSize(doc.size) }}</td>
+            <td class="small text-muted">v{{ doc.currentVersion }}</td>
+            <td class="small text-muted">{{ doc.updatedAt | date:'mediumDate' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-link p-0 me-2 text-warning"
+                      (click)="toggleStar(doc, $event)" title="Star / Unstar">
+                {{ doc.isStarred ? '&#11088;' : '&#9733;' }}
+              </button>
+              <a [routerLink]="['/document', doc._id]" class="btn btn-sm btn-outline-primary me-2">Open</a>
+              <button class="btn btn-sm btn-outline-danger"
+                      (click)="confirmDelete(doc._id)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  @if (pages > 1) {
+    <nav>
+      <ul class="pagination pagination-sm justify-content-end">
+        <li class="page-item" [class.disabled]="page === 1">
+          <button class="page-link" (click)="goPage(page - 1)">&#8592;</button>
+        </li>
+        @for (p of pageRange(); track p) {
+          <li class="page-item" [class.active]="p === page">
+            <button class="page-link" (click)="goPage(p)">{{ p }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="page === pages">
+          <button class="page-link" (click)="goPage(page + 1)">&#8594;</button>
+        </li>
+      </ul>
+    </nav>
+  }
+
+  <p class="text-muted small">Showing {{ documents.length }} of {{ total }} documents</p>
+}

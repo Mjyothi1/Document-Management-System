@@ -1,0 +1,47 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-7">
+    <div class="card shadow p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0">&#128228; Upload Document</h5>
+        <a routerLink="/my-documents" class="btn btn-outline-secondary btn-sm">&#8592; Back</a>
+      </div>
+
+      @if (error) {
+        <div class="alert alert-danger py-2">{{ error }}</div>
+      }
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Document Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="name" name="name" required
+                 placeholder="e.g. Q4 Financial Report" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Tags</label>
+          <input type="text" class="form-control" [(ngModel)]="tags" name="tags"
+                 placeholder="invoice, finance, 2024  (comma-separated)" />
+          <div class="form-text">Comma-separated tags help with search.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">File <span class="text-danger">*</span></label>
+          <input type="file" class="form-control" (change)="onFileChange($event)"
+                 accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif,.webp" />
+          <div class="form-text">Allowed: PDF, Word, Excel, Images, Text &mdash; max 10 MB.</div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4" [disabled]="loading || !file">
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-1"></span> Uploading&hellip;
+            } @else {
+              Upload
+            }
+          </button>
+          <a routerLink="/my-documents" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

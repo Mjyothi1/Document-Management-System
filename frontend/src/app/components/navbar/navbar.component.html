@@ -1,0 +1,51 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" routerLink="/dashboard">
+      <span class="text-primary">&#128196;</span> DMS
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      @if (currentUser) {
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/my-documents" routerLinkActive="active">My Documents</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/shared-with-me" routerLinkActive="active">Shared With Me</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/upload" routerLinkActive="active">Upload</a>
+          </li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item me-2">
+            <span class="badge bg-secondary text-capitalize">{{ currentUser.role }}</span>
+          </li>
+          <li class="nav-item me-3">
+            <span class="navbar-text text-light">{{ currentUser.name }}</span>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+          </li>
+        </ul>
+      } @else {
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/register" routerLinkActive="active">Register</a>
+          </li>
+        </ul>
+      }
+    </div>
+  </div>
+</nav>

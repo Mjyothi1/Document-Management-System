@@ -1,0 +1,218 @@
+@if (loading) {
+  <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+} @else if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+} @else if (document) {
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h5 class="fw-bold mb-1">
+        <span class="me-2">{{ fileIcon(document.mimeType) }}</span>
+        @if (editMode) {
+          <input class="form-control d-inline-block w-auto" [(ngModel)]="editName" style="max-width:300px" />
+        } @else {
+          {{ document.name }}
+        }
+        @if (document.isStarred) {
+          <span class="text-warning ms-2">&#11088;</span>
+        }
+      </h5>
+      <span class="badge bg-light text-dark border me-1">
+        v{{ document.currentVersion }}
+      </span>
+      <span class="badge {{ document.myPermission === 'OWNER' ? 'bg-primary' : document.myPermission === 'EDIT' ? 'bg-success' : 'bg-secondary' }}">
+        {{ document.myPermission }}
+      </span>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-sm btn-outline-warning" (click)="toggleStar()" title="Star">
+        {{ document.isStarred ? 'Unstar' : '&#9733; Star' }}
+      </button>
+      <button class="btn btn-sm btn-outline-success" (click)="download()">&#11015; Download</button>
+      @if (canEdit && !editMode) {
+        <button class="btn btn-sm btn-outline-primary" (click)="startEdit()">&#9998; Edit</button>
+      }
+      @if (editMode) {
+        <button class="btn btn-sm btn-success" (click)="saveEdit()" [disabled]="editSaving">Save</button>
+        <button class="btn btn-sm btn-secondary" (click)="cancelEdit()">Cancel</button>
+      }
+      @if (isOwner) {
+        <button class="btn btn-sm btn-outline-danger" (click)="deleteDoc()">Delete</button>
+      }
+      <a routerLink="/my-documents" class="btn btn-sm btn-outline-secondary">&#8592; Back</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left column: details + versions -->
+    <div class="col-lg-8">
+
+      <!-- Metadata card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Details</div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Owner</dt>
+            <dd class="col-sm-9">{{ document.owner?.name }} ({{ document.owner?.email }})</dd>
+
+            <dt class="col-sm-3">File</dt>
+            <dd class="col-sm-9">{{ document.originalName }}</dd>
+
+            <dt class="col-sm-3">Size</dt>
+            <dd class="col-sm-9">{{ formatSize(document.size) }}</dd>
+
+            <dt class="col-sm-3">Uploaded</dt>
+            <dd class="col-sm-9">{{ document.createdAt | date:'medium' }}</dd>
+
+            <dt class="col-sm-3">Tags</dt>
+            <dd class="col-sm-9">
+              @if (editMode) {
+                <input class="form-control form-control-sm" [(ngModel)]="editTags"
+                       placeholder="comma-separated tags" />
+              } @else {
+                @for (tag of document.tags; track tag) {
+                  <span class="badge bg-secondary me-1">{{ tag }}</span>
+                }
+                @if (!document.tags || document.tags.length === 0) {
+                  <span class="text-muted">—</span>
+                }
+              }
+            </dd>
+          </dl>
+          @if (editError) {
+            <div class="alert alert-danger py-2 mt-2">{{ editError }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Version history -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Version History</div>
+        <ul class="list-group list-group-flush">
+          @for (v of document.versions; track v._id) {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge bg-primary me-2">v{{ v.versionNumber }}</span>
+                <span class="small">{{ v.originalName }}</span>
+                <br />
+                <span class="text-muted small">
+                  {{ v.uploadedAt | date:'medium' }}
+                  @if (v.uploadedBy?.name) {
+                    by {{ v.uploadedBy.name }}
+                  }
+                  &mdash; {{ formatSize(v.size) }}
+                </span>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary"
+                      (click)="downloadVersion(v)">&#11015;</button>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Upload new version (EDIT only) -->
+      @if (canEdit) {
+        <div class="card shadow-sm">
+          <div class="card-header bg-white fw-semibold">Upload New Version</div>
+          <div class="card-body">
+            @if (versionError) {
+              <div class="alert alert-danger py-2">{{ versionError }}</div>
+            }
+            @if (versionSuccess) {
+              <div class="alert alert-success py-2">{{ versionSuccess }}</div>
+            }
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <input type="file" class="form-control w-auto" (change)="onVersionFile($event)"
+                     accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" />
+              <button class="btn btn-success" (click)="uploadVersion()"
+                      [disabled]="versionLoading || !versionFile">
+                @if (versionLoading) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                Upload Version
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Right column: sharing (owner only) -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">&#128101; Sharing</div>
+        <div class="card-body">
+
+          @if (isOwner) {
+            <!-- Share form -->
+            @if (shareError) {
+              <div class="alert alert-danger py-2 small">{{ shareError }}</div>
+            }
+            @if (shareSuccess) {
+              <div class="alert alert-success py-2 small">{{ shareSuccess }}</div>
+            }
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Share with (email)</label>
+              <input type="email" class="form-control form-control-sm" [(ngModel)]="shareEmail"
+                     placeholder="user@example.com" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Permission</label>
+              <select class="form-select form-select-sm" [(ngModel)]="sharePermission">
+                <option value="VIEW">VIEW &mdash; read only</option>
+                <option value="EDIT">EDIT &mdash; can update</option>
+                <option value="NONE">NONE &mdash; revoke</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm w-100" (click)="shareDoc()" [disabled]="shareLoading">
+              @if (shareLoading) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              Share
+            </button>
+            <hr />
+          }
+
+          <!-- Shared-with list -->
+          @if (document.sharedWith && document.sharedWith.length > 0) {
+            <ul class="list-group list-group-flush">
+              @for (s of document.sharedWith; track s._id) {
+                <li class="list-group-item px-0">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-semibold small">{{ s.user?.name }}</div>
+                      <div class="text-muted" style="font-size:0.75rem">{{ s.user?.email }}</div>
+                    </div>
+                    @if (isOwner) {
+                      <div class="d-flex gap-1">
+                        <select class="form-select form-select-sm" style="width:90px"
+                                [value]="s.permission"
+                                (change)="updatePerm(s.user._id, $any($event.target).value)">
+                          <option value="VIEW">VIEW</option>
+                          <option value="EDIT">EDIT</option>
+                          <option value="NONE">NONE</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-danger"
+                                (click)="removeAccess(s.user._id)"
+                                title="Remove access">&#10005;</button>
+                      </div>
+                    } @else {
+                      <span class="badge {{ s.permission === 'EDIT' ? 'bg-success' : 'bg-info text-dark' }}">
+                        {{ s.permission }}
+                      </span>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-muted small mb-0">Not shared with anyone yet.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

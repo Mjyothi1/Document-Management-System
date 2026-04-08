@@ -1,0 +1,84 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0">&#129309; Shared With Me</h5>
+</div>
+
+<!-- Search -->
+<form (ngSubmit)="onSearch()" class="row g-2 mb-4">
+  <div class="col-md-8">
+    <input type="text" class="form-control" [(ngModel)]="search" name="search"
+           placeholder="Search shared documents…" />
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <button type="button" class="btn btn-outline-secondary ms-2"
+            (click)="search=''; onSearch()">Clear</button>
+  </div>
+</form>
+
+@if (loading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+} @else if (documents.length === 0) {
+  <div class="alert alert-info">
+    No documents have been shared with you yet.
+  </div>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th>Tags</th>
+          <th>Permission</th>
+          <th>Modified</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents; track doc._id) {
+          <tr>
+            <td>
+              <span class="me-2">{{ fileIcon(doc.mimeType) }}</span>
+              <a [routerLink]="['/document', doc._id]" class="fw-semibold text-decoration-none">{{ doc.name }}</a>
+            </td>
+            <td class="small text-muted">{{ doc.owner?.name }}</td>
+            <td>
+              @for (tag of doc.tags; track tag) {
+                <span class="badge bg-secondary me-1">{{ tag }}</span>
+              }
+            </td>
+            <td>
+              <span class="badge {{ permBadge(doc.myPermission) }}">{{ doc.myPermission }}</span>
+            </td>
+            <td class="small text-muted">{{ doc.updatedAt | date:'mediumDate' }}</td>
+            <td>
+              <a [routerLink]="['/document', doc._id]" class="btn btn-sm btn-outline-primary">Open</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (pages > 1) {
+    <nav>
+      <ul class="pagination pagination-sm justify-content-end">
+        <li class="page-item" [class.disabled]="page === 1">
+          <button class="page-link" (click)="goPage(page - 1)">&#8592;</button>
+        </li>
+        @for (p of pageRange(); track p) {
+          <li class="page-item" [class.active]="p === page">
+            <button class="page-link" (click)="goPage(p)">{{ p }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="page === pages">
+          <button class="page-link" (click)="goPage(page + 1)">&#8594;</button>
+        </li>
+      </ul>
+    </nav>
+  }
+
+  <p class="text-muted small">{{ total }} shared document(s)</p>
+}

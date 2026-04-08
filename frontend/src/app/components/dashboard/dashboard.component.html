@@ -1,0 +1,107 @@
+<div class="row mb-4 align-items-center">
+  <div class="col">
+    <h4 class="fw-bold mb-0">Welcome back, {{ userName }} &#128075;</h4>
+    <p class="text-muted mb-0 small">Here's what's happening in your workspace.</p>
+  </div>
+  <div class="col-auto">
+    <a routerLink="/upload" class="btn btn-primary">&#43; Upload Document</a>
+  </div>
+</div>
+
+<!-- Quick stats -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card text-center py-3 shadow-sm border-0 bg-primary bg-opacity-10">
+      <div class="fs-2">&#128196;</div>
+      <div class="fw-semibold">My Documents</div>
+      <a routerLink="/my-documents" class="btn btn-sm btn-outline-primary mt-2">View All</a>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center py-3 shadow-sm border-0 bg-success bg-opacity-10">
+      <div class="fs-2">&#129309;</div>
+      <div class="fw-semibold">Shared With Me</div>
+      <a routerLink="/shared-with-me" class="btn btn-sm btn-outline-success mt-2">View All</a>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card text-center py-3 shadow-sm border-0 bg-warning bg-opacity-10">
+      <div class="fs-2">&#11088;</div>
+      <div class="fw-semibold">Starred</div>
+      <span class="badge bg-warning text-dark mt-2">{{ starred.length }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Starred documents -->
+@if (starred.length > 0) {
+  <div class="mb-4">
+    <h5 class="fw-semibold mb-3">&#11088; Starred</h5>
+    <div class="row g-3">
+      @for (doc of starred; track doc._id) {
+        <div class="col-md-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="fs-4">{{ fileIcon(doc.mimeType) }}</span>
+                <h6 class="mb-0 text-truncate fw-semibold" [title]="doc.name">{{ doc.name }}</h6>
+              </div>
+              <p class="small text-muted mb-1">{{ doc.owner?.name }}</p>
+              <p class="small text-muted mb-0">{{ doc.updatedAt | date:'mediumDate' }}</p>
+            </div>
+            <div class="card-footer bg-white border-0 d-flex justify-content-between">
+              <a [routerLink]="['/document', doc._id]" class="btn btn-sm btn-outline-primary">Open</a>
+              <button class="btn btn-sm btn-warning" (click)="toggleStar(doc, $event)" title="Unstar">&#11088;</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Recent documents -->
+<h5 class="fw-semibold mb-3">&#128337; Recent Activity</h5>
+
+@if (loading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+} @else if (recent.length === 0) {
+  <div class="alert alert-info">
+    No recent documents. <a routerLink="/upload">Upload your first document</a>.
+  </div>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th>Size</th>
+          <th>Modified</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of recent; track doc._id) {
+          <tr>
+            <td>
+              <span class="me-2">{{ fileIcon(doc.mimeType) }}</span>
+              <span class="fw-semibold">{{ doc.name }}</span>
+              @for (tag of doc.tags; track tag) {
+                <span class="badge bg-secondary ms-1 fw-normal">{{ tag }}</span>
+              }
+            </td>
+            <td class="text-muted small">{{ doc.owner?.name }}</td>
+            <td class="text-muted small">{{ formatSize(doc.size) }}</td>
+            <td class="text-muted small">{{ doc.updatedAt | date:'mediumDate' }}</td>
+            <td>
+              <a [routerLink]="['/document', doc._id]" class="btn btn-sm btn-outline-primary">Open</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

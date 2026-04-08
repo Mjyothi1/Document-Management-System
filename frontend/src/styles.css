@@ -1,0 +1,47 @@
+/* ── Global ────────────────────────────────────────────────── */
+body {
+  background-color: #f4f6f9;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+
+/* ── Cards ─────────────────────────────────────────────────── */
+.card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+.navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: 1px;
+}
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* ── Spinner centring helper ─────────────────────────────────── */
+.page-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+/* ── File icon sizing ────────────────────────────────────────── */
+.file-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
